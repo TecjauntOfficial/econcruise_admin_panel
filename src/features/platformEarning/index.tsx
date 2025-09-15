@@ -37,6 +37,7 @@ import {
 import { usePlatformEarningStore, type LoanData } from "@/stores/usePlatformEarningStore"
 import { EarningBreakdownChart } from "./EarningBreakdown"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { MEDIA_BASE_URL } from "@/lib/api"
 // import { EarningBreakdownChart } from "./earning-breakdown-chart"
 
 export default function PlatformEarningDashboard() {
@@ -61,6 +62,7 @@ export default function PlatformEarningDashboard() {
     const [viewModalOpen, setViewModalOpen] = useState(false)
     const [deleteModalOpen, setDeleteModalOpen] = useState(false)
     const [selectedLoan, setSelectedLoan] = useState<LoanData | null>(null)
+    console.log(loanData)
 
     // Fetch initial data
     useEffect(() => {
@@ -105,8 +107,8 @@ export default function PlatformEarningDashboard() {
     }
 
     const formatCurrency = (amount: string | number) => {
-        const num = typeof amount === "string" ? Number.parseFloat(amount) : amount
-        return `$${num.toFixed(2)}`
+        const num = typeof amount === "string" ? Number?.parseFloat(amount) : amount
+        return `$${num?.toFixed(2)}`
     }
 
     const formatDate = (dateString: string) => {
@@ -363,7 +365,7 @@ export default function PlatformEarningDashboard() {
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead>User Name</TableHead>
+                                            <TableHead>Name</TableHead>
                                             <TableHead>Email</TableHead>
                                             <TableHead>Type</TableHead>
                                             <TableHead>Status</TableHead>
@@ -379,18 +381,18 @@ export default function PlatformEarningDashboard() {
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">
                                                         <Avatar className="h-8 w-8">
-                                                            <AvatarImage src={loan.borrower.profile_picture || "/placeholder.svg"} />
+                                                            <AvatarImage src={`${MEDIA_BASE_URL}/${loan?.type == "late_fee" ? loan?.borrower?.profile_picture : loan?.type == "ccd_fee" ? loan?.borrower?.profile_picture : loan?.lender?.profile_picture}` || "/placeholder.svg"} />
                                                             <AvatarFallback>
-                                                                {loan.borrower.name
+                                                                {loan?.type == "late_fee" ? loan?.borrower?.name : loan?.type == "ccd_fee" ? loan?.borrower?.name : loan.lender?.name
                                                                     .split(" ")
                                                                     .map((n) => n[0])
                                                                     .join("")}
                                                             </AvatarFallback>
                                                         </Avatar>
-                                                        <span className="font-medium">{loan.borrower.name}</span>
+                                                        <span className="font-medium">{loan?.type == "late_fee" ? loan?.borrower?.name : loan?.type == "ccd_fee" ? loan?.borrower?.name : loan.lender?.name}</span>
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="text-gray-600">{loan.borrower.email}</TableCell>
+                                                <TableCell className="text-gray-600">{loan?.type == "late_fee" ? loan?.borrower?.email : loan?.type == "ccd_fee" ? loan?.borrower?.email : loan.lender?.email}</TableCell>
                                                 <TableCell>
                                                     <span className={getTypeColor(getTransactionType(loan))}>{getTransactionType(loan)}</span>
                                                 </TableCell>
@@ -403,7 +405,7 @@ export default function PlatformEarningDashboard() {
                                                                 : "bg-yellow-100 text-yellow-800 hover:bg-yellow-100"
                                                         }
                                                     >
-                                                        {loan.status}
+                                                        {loan.status == "repaid_early" ? "Repaid Early" : loan.status == "repaid_late" ? "Repaid Late" : loan.status.charAt(0).toUpperCase() + loan.status.slice(1)}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="font-medium">{getTransactionAmount(loan)}</TableCell>
@@ -478,17 +480,17 @@ export default function PlatformEarningDashboard() {
                                 {/* Borrower Info */}
                                 <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
                                     <Avatar className="h-16 w-16">
-                                        <AvatarImage src={selectedLoan.borrower.profile_picture || "/placeholder.svg"} />
+                                        <AvatarImage src={selectedLoan?.type == "late_fee" ? selectedLoan?.borrower?.profile_picture : selectedLoan?.type == "ccd_fee" ? selectedLoan?.borrower?.profile_picture : selectedLoan?.lender?.profile_picture || "/placeholder.svg"} />
                                         <AvatarFallback className="text-lg">
-                                            {selectedLoan.borrower.name
+                                            {selectedLoan?.type == "late_fee" ? selectedLoan?.borrower?.name : selectedLoan?.type == "ccd_fee" ? selectedLoan?.borrower?.name : selectedLoan.lender.name
                                                 .split(" ")
                                                 .map((n: string) => n[0])
                                                 .join("")}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <h3 className="text-lg font-semibold">{selectedLoan.borrower.name}</h3>
-                                        <p className="text-gray-600">{selectedLoan.borrower.email}</p>
+                                        <h3 className="text-lg font-semibold">{selectedLoan?.type == "late_fee" ? selectedLoan?.borrower?.name : selectedLoan?.type == "ccd_fee" ? selectedLoan?.borrower?.name : selectedLoan.lender.name}</h3>
+                                        <p className="text-gray-600">{selectedLoan?.type == "late_fee" ? selectedLoan?.borrower?.email : selectedLoan?.type == "ccd_fee" ? selectedLoan?.borrower?.email : selectedLoan.lender.email}</p>
                                     </div>
                                 </div>
 
@@ -512,7 +514,7 @@ export default function PlatformEarningDashboard() {
                                                             : "bg-yellow-100 text-yellow-800 hover:bg-yellow-100"
                                                     }
                                                 >
-                                                    {selectedLoan.status}
+                                                    {selectedLoan.status == "repaid_early" ? "Repaid Early" : selectedLoan.status == "repaid_late" ? "Repaid Late" : selectedLoan.status.charAt(0).toUpperCase() + selectedLoan.status.slice(1)}
                                                 </Badge>
                                             </div>
                                         </div>
@@ -533,7 +535,7 @@ export default function PlatformEarningDashboard() {
                                         <div>
                                             <label className="text-sm font-medium text-gray-500">Loan ID</label>
                                             <p className="font-mono text-sm text-gray-600">
-                                                LOAN-{selectedLoan.loan_id.toString().padStart(6, "0")}
+                                                LOAN-{selectedLoan.loan_id?.toString().padStart(6, "0")}
                                             </p>
                                         </div>
                                     </div>
@@ -547,18 +549,24 @@ export default function PlatformEarningDashboard() {
                                             <span className="text-gray-500">Principal Amount:</span>
                                             <span className="ml-2 font-medium">{formatCurrency(selectedLoan.principal_amount)}</span>
                                         </div>
-                                        <div>
-                                            <span className="text-gray-500">Insurance Fee:</span>
-                                            <span className="ml-2 font-medium">{formatCurrency(selectedLoan.insurance_fee)}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-gray-500">Late Fee:</span>
-                                            <span className="ml-2 font-medium">{formatCurrency(selectedLoan.late_fee)}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-gray-500">CCD Fee:</span>
-                                            <span className="ml-2 font-medium">{formatCurrency(selectedLoan.ccd_fee)}</span>
-                                        </div>
+                                        {selectedLoan.type == "insurance" &&
+                                            <div>
+                                                <span className="text-gray-500">Insurance Fee:</span>
+                                                <span className="ml-2 font-medium">{formatCurrency(selectedLoan.insurance_fee)}</span>
+                                            </div>
+                                        }
+                                        {(selectedLoan.type === "late_fee") &&
+                                            <div>
+                                                <span className="text-gray-500">Late Fee:</span>
+                                                <span className="ml-2 font-medium">{formatCurrency(selectedLoan.late_fee ?? 0)}</span>
+                                            </div>
+                                        }
+                                        {selectedLoan.type === "ccd_fee" &&
+                                            <div>
+                                                <span className="text-gray-500">CCD Fee:</span>
+                                                <span className="ml-2 font-medium">{formatCurrency(selectedLoan.ccd_fee ?? 0)}</span>
+                                            </div>
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -583,16 +591,16 @@ export default function PlatformEarningDashboard() {
                                     <div className="mt-4 p-3 bg-gray-50 rounded-lg">
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-10 w-10">
-                                                <AvatarImage src={selectedLoan.borrower.profile_picture || "/placeholder.svg"} />
+                                                <AvatarImage src={selectedLoan?.type == "late_fee" ? selectedLoan?.borrower?.profile_picture : selectedLoan?.type == "ccd_fee" ? selectedLoan?.borrower?.profile_picture : selectedLoan.lender.profile_picture || "/placeholder.svg"} />
                                                 <AvatarFallback>
-                                                    {selectedLoan.borrower.name
+                                                    {selectedLoan?.type == "late_fee" ? selectedLoan?.borrower?.name : selectedLoan?.type == "ccd_fee" ? selectedLoan?.borrower?.name : selectedLoan.lender.name
                                                         .split(" ")
                                                         .map((n: string) => n[0])
                                                         .join("")}
                                                 </AvatarFallback>
                                             </Avatar>
                                             <div>
-                                                <p className="font-medium">{selectedLoan.borrower.name}</p>
+                                                <p className="font-medium">{selectedLoan?.type == "late_fee" ? selectedLoan?.borrower?.name : selectedLoan?.type == "ccd_fee" ? selectedLoan?.borrower?.name : selectedLoan.lender.name}</p>
                                                 <p className="text-sm text-gray-600">
                                                     {getTransactionType(selectedLoan)} - {getTransactionAmount(selectedLoan)}
                                                 </p>

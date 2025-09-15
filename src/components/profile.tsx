@@ -14,8 +14,7 @@ import {
     Loader2
 } from 'lucide-react';
 import useProfileStore from '@/stores/useProfileStore';
-// import { useProfileStore } from '@/stores/useProfileStore';
-
+import { MEDIA_BASE_URL } from '@/lib/api';
 
 const ProfileScreen = () => {
     const { profile, isEditing, loading, setEditing, updateProfile, uploadProfilePhoto, fetchProfile } = useProfileStore();
@@ -227,7 +226,7 @@ const ProfileScreen = () => {
                                     <div className="text-center">
                                         <TrendingUp className="w-6 h-6 text-[#04B4DB] mx-auto mb-2" />
                                         <p className="text-sm font-medium text-gray-700">Credit Score</p>
-                                        <p className="text-lg font-semibold text-gray-900">{profile?.profile.credit_score}</p>
+                                        <p className="text-lg font-semibold text-gray-900">{profile?.profile?.credit_score}</p>
                                     </div>
                                     <div className="text-center">
                                         <Calendar className="w-6 h-6 text-[#04B4DB] mx-auto mb-2" />
@@ -290,7 +289,7 @@ const ProfileScreen = () => {
                                     <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-200 mx-auto">
                                         {profile?.photo_url ? (
                                             <img
-                                                src={profile?.photo_url}
+                                                src={`${MEDIA_BASE_URL}/${profile?.photo_url}`}
                                                 alt={profile?.name}
                                                 className="w-full h-full object-cover"
                                             />

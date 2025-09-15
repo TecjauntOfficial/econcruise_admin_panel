@@ -119,7 +119,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             Cookies.set('auth_token', authToken, COOKIE_OPTIONS);
             Cookies.set('auth_user', JSON.stringify(userData), COOKIE_OPTIONS);
 
-            // toast.success('Login successful!');
             return loginData;
         } catch (error: any) {
             console.error('Login failed:', error);

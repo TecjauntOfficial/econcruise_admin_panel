@@ -25,6 +25,7 @@ import { useUserStore } from "@/stores/useUserManagmentStore"
 import { toastWithSound } from "@/utils/toastWithSound"
 import { User } from "@/types/userManagement"
 import formatLocalDate from "@/utils/yyyy-mm-dd"
+import { MEDIA_BASE_URL } from "@/lib/api"
 
 // Types
 // interface User {
@@ -385,7 +386,7 @@ const UserManagement: React.FC = () => {
                                 <TableCell>
                                     <div className="flex items-center space-x-3">
                                         <Avatar className="h-8 w-8">
-                                            <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
+                                            <AvatarImage src={`${MEDIA_BASE_URL}/${user.photo_url}` || "/placeholder.svg"} alt={user.name} />
                                             <AvatarFallback className="text-xs">{getInitials(user.name)}</AvatarFallback>
                                         </Avatar>
                                         <span className="font-medium">{user.name}</span>

@@ -32,6 +32,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { useLoanStore } from "@/stores/useLoanManagementStore"
+import { MEDIA_BASE_URL } from "@/lib/api"
 
 // Updated Types to match API structure
 interface Borrower {
@@ -39,7 +40,7 @@ interface Borrower {
     name: string
     email: string
     phone: string
-    photo_url: string | null
+    photo_url: string | undefined
     date_of_birth: string
     ssn: string
     status: string
@@ -82,8 +83,8 @@ interface ApiLoan {
     repayment_amount: string
     duration_days: number
     due_date: string
-    funded_at: string | null
-    repaid_at: string | null
+    funded_at: string | undefined
+    repaid_at: string | undefined
     status: "active" | "pending" | "overdue" | "repaid" | "repaid_early" | "defaulted" | "in_collection"
     insurance_purchased: boolean
     days_overdue: number
@@ -92,12 +93,14 @@ interface ApiLoan {
     borrower: Borrower
     lender: Lender
     loan_request: LoanRequest
+    avatar?: string | undefined
 }
 
 // Transformed loan interface for component use
 interface Loan {
     id: number
     borrowerName: string
+    borrower: Borrower
     email: string
     phone: string
     loanAmount: number
@@ -115,8 +118,8 @@ interface Loan {
     durationDays: number
     lenderName: string
     lenderEmail: string
-    fundedAt: string | null
-    repaidAt: string | null
+    fundedAt: string | undefined
+    repaidAt: string | undefined
 }
 
 interface StatCard {
@@ -188,15 +191,16 @@ const LoanManagement: React.FC = () => {
 
         return {
             id: apiLoan.id,
-            borrowerName: apiLoan.borrower.name,
-            email: apiLoan.borrower.email,
-            phone: apiLoan.borrower.phone,
+            borrower: apiLoan?.borrower,
+            borrowerName: apiLoan?.borrower?.name,
+            email: apiLoan?.borrower?.email,
+            phone: apiLoan?.borrower?.phone,
             loanAmount: principalAmount,
             status: componentStatus,
             paidAmount: repaymentAmount,
             remainingAmount: Math.max(0, remainingAmount),
             insurance: apiLoan.insurance_purchased,
-            avatar: apiLoan.borrower.photo_url,
+            avatar: apiLoan.borrower?.photo_url,
             dueDate: apiLoan.due_date,
             depositAmount: parseFloat(apiLoan.deposit_amount),
             insuranceFee: parseFloat(apiLoan.insurance_fee),
@@ -204,8 +208,8 @@ const LoanManagement: React.FC = () => {
             lateFee: parseFloat(apiLoan.late_fee),
             daysOverdue: apiLoan.days_overdue,
             durationDays: apiLoan.duration_days,
-            lenderName: apiLoan.lender.name,
-            lenderEmail: apiLoan.lender.email,
+            lenderName: apiLoan?.lender?.name,
+            lenderEmail: apiLoan?.lender?.email,
             fundedAt: apiLoan.funded_at,
             repaidAt: apiLoan.repaid_at,
         }
@@ -214,13 +218,13 @@ const LoanManagement: React.FC = () => {
     // Transform API loans
     const loans: Loan[] = (apiLoans as ApiLoan[])?.map(transformApiLoan) || []
 
-    const activeLoans = loans.filter((l) => l.status === "active")
-    const pendingLoans = loans.filter((l) => l.status === "pending")
-    const overdueLoans = loans.filter((l) => l.status === "overdue")
-    const paidOffLoans = loans.filter((l) => l.status === "paidoff")
-    const earlyPaidLoans = loans.filter((l) => l.status === "early")
-    const onTimeLoans = loans.filter((l) => l.status === "ontime")
-    const inCollectionLoans = loans.filter((l) => l.status === "incollection")
+    const activeLoans = loans?.filter((l) => l.status === "active")
+    const pendingLoans = loans?.filter((l) => l.status === "pending")
+    const overdueLoans = loans?.filter((l) => l.status === "overdue")
+    const paidOffLoans = loans?.filter((l) => l.status === "paidoff")
+    const earlyPaidLoans = loans?.filter((l) => l.status === "early")
+    const onTimeLoans = loans?.filter((l) => l.status === "ontime")
+    const inCollectionLoans = loans?.filter((l) => l.status === "incollection")
 
     const totalLoanAmount = loans.reduce((sum, loan) => sum + loan.loanAmount, 0)
     const activeLoanAmount = activeLoans.reduce((sum, loan) => sum + loan.loanAmount, 0)
@@ -287,9 +291,9 @@ const LoanManagement: React.FC = () => {
     const currentData: Loan[] = getTabData(activeTab)
     const filteredData: Loan[] = currentData.filter(
         (loan: Loan) =>
-            loan.borrowerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            loan.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            loan.phone.toLowerCase().includes(searchQuery.toLowerCase()),
+            loan?.borrowerName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            loan?.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            loan?.phone?.toLowerCase().includes(searchQuery.toLowerCase()),
     )
 
     const getStatusBadge = (status: Loan["status"]): React.JSX.Element => {
@@ -328,7 +332,7 @@ const LoanManagement: React.FC = () => {
             .toUpperCase()
     }
 
-    const formatDate = (dateString: string | null): string => {
+    const formatDate = (dateString: string | undefined): string => {
         if (!dateString) return "N/A"
         return new Date(dateString).toLocaleDateString()
     }
@@ -408,7 +412,7 @@ const LoanManagement: React.FC = () => {
                                     <div className="flex items-center space-x-3">
                                         <Avatar className="h-8 w-8">
                                             <AvatarImage
-                                                src={loan.avatar || "/placeholder.svg"}
+                                                src={`${MEDIA_BASE_URL}/${loan?.borrower?.photo_url}` || "/placeholder.svg"}
                                                 alt={loan.borrowerName}
                                             />
                                             <AvatarFallback className="text-xs">

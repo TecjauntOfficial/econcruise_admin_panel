@@ -19,6 +19,7 @@ export interface LoanData {
   loan_id: number
   borrower: Borrower
   lender: Lender
+  type:string
   principal_amount: string
   insurance_fee: string
   late_fee: string
@@ -115,7 +116,7 @@ export const usePlatformEarningStore = create<PlatformEarningState>((set, get) =
   set({ isLoading: true, error: null });
 
   try {
-    const { data } = await api.get(`/v1/admin/earnings`, {
+    const { data } = await api.get(`/v1/admin/platform-earnings`, {
     //   params: { filter, page },
     });
 

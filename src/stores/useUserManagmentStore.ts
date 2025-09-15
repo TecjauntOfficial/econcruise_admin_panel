@@ -12,7 +12,7 @@ interface PaginationMeta {
 }
 interface UpdateUserPayload {
   status?: string; // optional now
-  [key: string]: string | undefined; // allow dynamic reason fields like lock_reason, rejection_reason
+  [key: string]: string | undefined; 
 }
 
 interface UserStore {

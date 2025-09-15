@@ -3,6 +3,8 @@ import Cookies from "js-cookie";
 // import { API_BASE_URL } from './BASE_URL';
 
 const API_BASE_URL = "http://54.66.226.7/api/";
+// const API_BASE_URL = "http://127.0.0.1:8000/api/";
+
 
 const apiClient = axios.create({
     baseURL: API_BASE_URL,
